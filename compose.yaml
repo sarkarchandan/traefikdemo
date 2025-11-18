@@ -1,0 +1,7 @@
+include:
+  - ./proxy/compose.yaml
+  - ./nginx/compose.yaml
+
+networks:
+  demo-net:
+    name: demo-net

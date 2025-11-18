@@ -1,0 +1,14 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    restart: unless-stopped
+    networks:
+      demo-net:
+    labels:
+      - traefik.enable=true
+      # Here nginx-router is the name we have given to our router. Any
+      # name would work as long as we are consistent with it.
+      - traefik.http.routers.nginx-router.rule=Host(`nginx.docker.localhost`)
+      - traefik.http.routers.nginx-router.entrypoints=websecure
+      - traefik.http.routers.nginx-router.tls=true

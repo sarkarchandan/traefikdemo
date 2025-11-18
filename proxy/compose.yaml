@@ -1,0 +1,27 @@
+services:
+  proxy:
+    image: traefik:v3.6
+    container_name: proxy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      demo-net:
+    ports:
+      - 80:80
+      - 443:443
+      - 8080:8080
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ~/.certs:/certs:ro
+      - ./config/dynamic:/dynamic:ro
+      - ./config/traefik.yaml:/etc/traefik/traefik.yaml:ro
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.dashboard-router.rule=Host(`dashboard.docker.localhost`)
+      - traefik.http.routers.dashboard-router.entrypoints=websecure
+      - traefik.http.routers.dashboard-router.service=api@internal
+      - traefik.http.routers.dashboard-router.tls=true
+      # Basic‑auth middleware - provide pre-generated hash using htpasswd command
+      - traefik.http.middlewares.dashboard-auth.basicauth.users=<OUTPUT_FROM_HTPASSWS_COMMAND>
+      - traefik.http.routers.dashboard.middlewares=dashboard-auth@docker
